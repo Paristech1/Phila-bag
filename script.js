@@ -1,3 +1,19 @@
+// ================================================================
+// script.js: shared behaviour, loaded at the bottom of every page.
+//
+// What's in here, top to bottom:
+//   1. Mobile menu (the three-line button)
+//   2. Scroll effects (navbar style, active link on the homepage)
+//   3. Social media carousel
+//   4. Loading the Facebook / Instagram / TikTok embeds late
+//   5. Contact forms (sent through Netlify Forms)
+//   6. Console greeting
+//   7. Visitor counter (GoatCounter)
+//
+// Each part checks that its elements exist first, because not every
+// page has a carousel or a form.
+// ================================================================
+
 // ===================================
 // NAVIGATION FUNCTIONALITY
 // ===================================
@@ -6,6 +22,8 @@
 const mobileMenuToggle = document.getElementById('mobileMenuToggle');
 const navMenu = document.getElementById('navMenu');
 
+// The 'active' class is what CSS uses to show the menu. aria-expanded tells
+// screen readers whether it is open.
 if (mobileMenuToggle && navMenu) {
     mobileMenuToggle.setAttribute('aria-expanded', 'false');
     mobileMenuToggle.addEventListener('click', () => {
@@ -34,6 +52,7 @@ const navbar = document.getElementById('navbar');
 
 // On the homepage, highlight the nav link for the section being viewed.
 // Other pages keep the active link set in their HTML.
+// Maps a homepage section id to the nav link that should light up for it.
 const sectionLinks = {
     home: 'index.html',
     about: 'about.html',
@@ -44,6 +63,8 @@ const sectionLinks = {
 const homeSections = document.getElementById('home')
     ? [...document.querySelectorAll('section[id]')].filter(section => sectionLinks[section.id])
     : [];
+// Scroll events fire many times a second. 'ticking' makes sure we only do the
+// work once per screen repaint (see the scroll listener below).
 let ticking = false;
 
 function updateScrollState() {
@@ -53,6 +74,8 @@ function updateScrollState() {
     if (navbar) navbar.classList.toggle('scrolled', scrollY > 100);
 
     if (homeSections.length) {
+        // The current section is the last one whose top we have scrolled past
+        // (the 100px allows for the fixed navbar).
         let current = homeSections[0].id;
         homeSections.forEach(section => {
             if (scrollY >= section.offsetTop - 100) current = section.id;
@@ -89,6 +112,8 @@ const prevBtn = document.querySelector('.carousel-prev');
 const nextBtn = document.querySelector('.carousel-next');
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Two modes: on phones the box scrolls sideways and supports swiping; on wider
+// screens the whole row is shifted with a CSS transform.
 if (carouselTrack && carouselScroller && prevBtn && nextBtn) {
     const cards = document.querySelectorAll('.social-post-card');
     let currentIndex = 0;
@@ -104,6 +129,7 @@ if (carouselTrack && carouselScroller && prevBtn && nextBtn) {
         return isMobileLayout() ? 1 : 3;
     }
 
+    // Moves the carousel to whatever currentIndex says.
     function updateCarousel() {
         if (!cards.length) return;
         if (isMobileLayout()) {
@@ -118,6 +144,7 @@ if (carouselTrack && carouselScroller && prevBtn && nextBtn) {
         }
     }
 
+    // Next and previous wrap around at either end.
     function nextSlide() {
         const maxIndex = Math.max(0, cards.length - getCardsPerView());
         currentIndex = currentIndex >= maxIndex ? 0 : currentIndex + 1;
@@ -183,6 +210,8 @@ if (carouselTrack && carouselScroller && prevBtn && nextBtn) {
 
 // The Facebook, Instagram and TikTok SDKs are large; fetch them only when the
 // carousel gets close to the viewport instead of competing with the page load.
+// Waits until the carousel is within 600px of the screen, then adds the three
+// third-party scripts. 'embedsLoaded' stops them being added twice.
 if (carouselScroller) {
     const embedScripts = [
         { src: 'https://connect.facebook.net/en_US/sdk.js#xfbml=1&version=v18.0', crossOrigin: 'anonymous' },
@@ -220,6 +249,9 @@ if (carouselScroller) {
 // CONTACT FORMS (Netlify)
 // ===================================
 
+// Sends the form in the background so the visitor stays on the page, then shows
+// a success or error message. Netlify collects the submissions.
+// A form with no data-success attribute is just hidden after sending.
 document.querySelectorAll('form.contact-form[data-netlify]').forEach(form => {
     const success = document.getElementById(form.dataset.success);
     const submitButton = form.querySelector('[type="submit"]');
@@ -260,3 +292,25 @@ document.querySelectorAll('form.contact-form[data-netlify]').forEach(form => {
 
 console.log('%c PhilaBag ', 'background: #2d5245; color: #fff; font-size: 20px; padding: 10px; font-weight: bold;');
 console.log('%c Building Stronger Blocks, Together ', 'background: #e8dcc4; color: #2d5245; font-size: 14px; padding: 5px;');
+
+// ===================================
+// VISITOR COUNTER (GoatCounter)
+// ===================================
+// Counts page views. Nothing shows on the page; you read the numbers by
+// signing in at https://YOUR-CODE.goatcounter.com
+//
+// TO TURN IT ON: sign up at https://www.goatcounter.com/signup, then type
+// your code between the quotes below. While it is empty, nothing is loaded
+// and nothing is counted.
+const GOATCOUNTER_CODE = '';
+
+// Only count the real site, so local testing and preview deploys are ignored.
+const isLiveSite = ['philabag.org', 'www.philabag.org'].includes(window.location.hostname);
+
+if (GOATCOUNTER_CODE && isLiveSite) {
+    const counter = document.createElement('script');
+    counter.src = 'https://gc.zgo.at/count.js';
+    counter.async = true; // downloads without holding up the page
+    counter.dataset.goatcounter = `https://${GOATCOUNTER_CODE}.goatcounter.com/count`;
+    document.body.appendChild(counter);
+}
