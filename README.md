@@ -30,3 +30,22 @@ Empowering neighborhoods one block at a time. We believe in local action and the
 - `images/` – Assets
 - `images/opt/` – WebP versions of the photos at several widths (`name-800.webp`, etc.). Pages load these first and fall back to the original JPEGs. When you add or replace a photo, add matching WebP files here too, or reference the JPEG directly.
 - `images/icons/` – favicon and app icons (`manifest.json`)
+
+## Visitor counter
+
+Page views are counted with [GoatCounter](https://www.goatcounter.com). To turn it
+on, put your GoatCounter code in `GOATCOUNTER_CODE` at the bottom of `script.js`.
+To see the numbers, sign in at `https://YOUR-CODE.goatcounter.com`.
+
+## Where to look
+
+```
+Phila-bag/
+├── *.html          one file per page
+├── style.css       looks, all pages
+├── timeline.css    looks, timeline page only
+├── script.js       behaviour, all pages (includes the visitor counter)
+├── timeline.js     scroll animation, timeline page only
+├── netlify.toml    hosting cache settings
+└── images/         photos, logo and icons
+```

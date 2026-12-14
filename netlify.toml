@@ -1,3 +1,8 @@
+# Settings Netlify reads when it deploys the site.
+#
+# max-age=604800 means browsers may keep a file for 7 days. So after changing a
+# .css or .js file, bump the ?v= number where the HTML loads it, or returning
+# visitors may keep seeing the old copy.
 # Cache headers for static assets (no build step; site is published from the repo root)
 
 [[headers]]
